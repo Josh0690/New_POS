@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triad Coffee — POS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg:    #0f0d0b;
+  --surf:  #161210;
+  --card:  #1e1a16;
+  --cardh: #252018;
+  --bdr:   rgba(255,255,255,0.07);
+  --bdr2:  rgba(255,255,255,0.15);
+  --acc:   #c8622a;
+  --acc2:  #e07840;
+  --txt:   #f0ebe4;
+  --txt2:  #9a8878;
+  --txt3:  #5a4a3a;
+  --grn:   #4caf7d;
+  --ewl:   #7c5cbf;
+  --red:   #e05050;
+}
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--txt); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+
+/* TOPBAR */
+.topbar { height:50px; flex-shrink:0; background:var(--surf); border-bottom:1px solid var(--bdr); display:flex; align-items:center; padding:0 16px; gap:10px; }
+.brand { display:flex; align-items:center; gap:8px; font-family:'Playfair Display',serif; font-size:17px; font-weight:700; }
+.brand-ico { width:28px; height:28px; border-radius:7px; background:var(--acc); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.tsp { flex:1; }
+.tchip { display:flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--bdr); border-radius:18px; padding:3px 12px 3px 3px; font-size:12px; font-weight:500; color:var(--txt2); }
+.tav { width:24px; height:24px; border-radius:50%; background:var(--acc); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; flex-shrink:0; }
+.ttime { background:var(--card); border:1px solid var(--bdr); border-radius:7px; padding:4px 12px; font-size:13px; font-weight:700; color:var(--acc2); font-variant-numeric:tabular-nums; }
+.tb-back { background:var(--card); border:1.5px solid var(--bdr); border-radius:7px; padding:5px 12px; font-size:11px; font-weight:600; color:var(--txt2); cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .18s; text-decoration:none; display:flex; align-items:center; gap:5px; }
+.tb-back:hover { border-color:var(--bdr2); color:var(--txt); }
+
+/* LAYOUT */
+.layout { display:flex; flex:1; overflow:hidden; }
+
+/* MENU PANEL */
+.mside { flex:1; display:flex; flex-direction:column; overflow:hidden; background:var(--bg); }
+.catbar { display:flex; gap:6px; padding:10px 14px; overflow-x:auto; flex-shrink:0; background:var(--surf); border-bottom:1px solid var(--bdr); scrollbar-width:none; }
+.catbar::-webkit-scrollbar { display:none; }
+.cat { display:flex; align-items:center; gap:5px; padding:7px 14px; border-radius:20px; border:1.5px solid var(--bdr); background:transparent; color:var(--txt2); font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all .18s; font-family:'DM Sans',sans-serif; flex-shrink:0; }
+.cat:hover { border-color:var(--acc); color:var(--txt); }
+.cat.active { background:var(--acc); border-color:var(--acc); color:#fff; }
+
+.searchbar { padding:10px 14px; flex-shrink:0; }
+.swrap { position:relative; }
+.swrap input { width:100%; background:var(--card); border:1.5px solid var(--bdr); border-radius:9px; padding:9px 12px 9px 36px; color:var(--txt); font-size:13px; font-family:'DM Sans',sans-serif; outline:none; transition:border-color .2s; }
+.swrap input::placeholder { color:var(--txt3); }
+.swrap input:focus { border-color:var(--acc); }
+.sico { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--txt3); font-size:13px; pointer-events:none; }
+
+.mgrid-wrap { flex:1; overflow-y:auto; padding:6px 14px 14px; scrollbar-width:thin; scrollbar-color:var(--card) transparent; }
+.mgrid-wrap::-webkit-scrollbar { width:4px; }
+.mgrid-wrap::-webkit-scrollbar-thumb { background:var(--card); border-radius:4px; }
+.mgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+
+.mc { background:var(--card); border:1.5px solid var(--bdr); border-radius:12px; overflow:hidden; cursor:pointer; transition:all .2s; position:relative; display:flex; flex-direction:column; }
+.mc:hover { border-color:var(--acc); transform:translateY(-2px); box-shadow:0 8px 22px rgba(200,98,42,0.18); }
+.mc.kbf { border-color:var(--acc2)!important; box-shadow:0 0 0 3px rgba(200,98,42,0.35)!important; transform:translateY(-2px)!important; }
+.mc:active { transform:scale(0.97); }
+.mci { width:100%; height:108px; object-fit:cover; display:block; }
+.mcip { width:100%; height:108px; background:linear-gradient(135deg,#2a2018,#181410); display:flex; align-items:center; justify-content:center; font-size:34px; }
+.btag { position:absolute; top:7px; left:7px; background:var(--acc); color:#fff; font-size:9px; font-weight:700; padding:2px 6px; border-radius:5px; letter-spacing:.5px; text-transform:uppercase; }
+.cart-qty-badge { position:absolute; top:6px; right:6px; background:var(--acc); color:#fff; font-size:10px; font-weight:800; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.mcb { padding:8px 10px 10px; flex:1; display:flex; flex-direction:column; }
+.mcn { font-size:12px; font-weight:700; margin-bottom:2px; line-height:1.3; }
+.mcd { font-size:10px; color:var(--txt3); line-height:1.4; margin-bottom:8px; flex:1; }
+.mcf { display:flex; align-items:center; justify-content:space-between; }
+.mcp { font-size:14px; font-weight:800; }
+.mcbtn { background:var(--acc); color:#fff; border:none; border-radius:6px; padding:5px 11px; font-size:11px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .18s; }
+.mcbtn:hover { background:var(--acc2); }
+.mcbtn.added { background:transparent; border:1.5px solid var(--acc); color:var(--acc); padding:4px 7px; font-size:10px; }
+
+/* ORDER PANEL */
+.oside { width:320px; flex-shrink:0; background:var(--surf); border-left:1px solid var(--bdr); display:flex; flex-direction:column; overflow:hidden; transition:width .25s ease, opacity .25s ease; }
+.oside.collapsed { width:0; opacity:0; pointer-events:none; border-left:none; }
+.ohdr { padding:12px 14px 10px; flex-shrink:0; border-bottom:1px solid var(--bdr); }
+.otitle { font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.onum { font-size:12px; font-weight:500; color:var(--txt2); }
+.clr-ord-btn { background:transparent; border:1.5px solid var(--bdr); border-radius:6px; padding:3px 9px; color:var(--txt3); font-size:10px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .15s; }
+.clr-ord-btn:hover { border-color:var(--red); color:var(--red); }
+.hide-panel-btn { background:none; border:none; cursor:pointer; font-size:16px; color:var(--txt3); padding:2px 5px; border-radius:5px; line-height:1; transition:background .15s, color .15s; margin-left:6px; }
+.hide-panel-btn:hover { background:var(--bdr); color:var(--txt); }
+#showPanelTab { display:none; position:fixed; right:0; top:50%; transform:translateY(-50%); background:var(--pri,#c8501a); color:#fff; border:none; border-radius:10px 0 0 10px; padding:16px 9px; font-size:11px; font-weight:800; writing-mode:vertical-rl; cursor:pointer; z-index:500; box-shadow:-3px 0 14px rgba(0,0,0,.25); letter-spacing:.05em; transition:filter .15s; }
+#showPanelTab:hover { filter:brightness(1.12); }
+#showPanelTab.vis { display:block; }
+.flbl { font-size:10px; font-weight:700; color:var(--txt3); letter-spacing:.08em; text-transform:uppercase; margin-bottom:3px; }
+.finp { width:100%; background:#0d0b09; border:1.5px solid var(--bdr); border-radius:7px; padding:7px 10px; color:var(--txt); font-size:12px; font-family:'DM Sans',sans-serif; outline:none; transition:border-color .2s; margin-bottom:8px; }
+.finp::placeholder { color:var(--txt3); }
+.finp:focus { border-color:var(--acc); }
+.prow { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+.pinp { flex:1; background:#0d0b09; border:1.5px solid var(--bdr); border-radius:7px; padding:6px; color:var(--txt); font-size:13px; font-weight:700; font-family:'DM Sans',sans-serif; outline:none; text-align:center; }
+.pmb { width:30px; height:30px; border-radius:7px; background:var(--card); border:1.5px solid var(--bdr); color:var(--txt); font-size:16px; cursor:pointer; font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; transition:all .18s; flex-shrink:0; }
+.pmb:hover { background:var(--acc); border-color:var(--acc); }
+.otyp { display:flex; gap:5px; }
+.otb { flex:1; padding:7px 3px; border-radius:8px; border:1.5px solid var(--bdr); background:var(--card); color:var(--txt2); font-size:10px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .18s; display:flex; align-items:center; justify-content:center; gap:3px; }
+.otb:hover { border-color:var(--bdr2); color:var(--txt); }
+.otb.active { background:var(--acc); border-color:var(--acc); color:#fff; }
+
+/* CART */
+.oitems { flex:1; overflow-y:auto; padding:0 14px; min-height:0; scrollbar-width:thin; scrollbar-color:var(--card) transparent; }
+.oitems::-webkit-scrollbar { width:3px; }
+.oitems::-webkit-scrollbar-thumb { background:var(--card); border-radius:3px; }
+.eord { display:flex; flex-direction:column; align-items:center; justify-content:center; height:80px; gap:4px; color:var(--txt3); font-size:13px; font-weight:500; }
+.oi { display:flex; align-items:center; gap:9px; padding:9px 0; border-bottom:1px solid var(--bdr); animation:fi .2s ease; }
+@keyframes fi { from{opacity:0;transform:translateX(12px)} to{opacity:1;transform:none} }
+.oi:last-child { border-bottom:none; }
+.oiimg { width:38px; height:38px; border-radius:7px; object-fit:cover; background:var(--card); flex-shrink:0; }
+.oiiph { width:38px; height:38px; border-radius:7px; background:linear-gradient(135deg,#2a2018,#181410); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.oiinf { flex:1; min-width:0; }
+.oiinf .n { font-size:11px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.oiinf .s { font-size:10px; color:var(--txt2); margin-top:1px; }
+.oictrl { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.qb { width:24px; height:24px; border-radius:6px; border:none; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; cursor:pointer; transition:all .15s; font-family:'DM Sans',sans-serif; }
+.qb.m { background:rgba(255,255,255,0.07); color:var(--txt2); }
+.qb.m:hover { background:rgba(200,98,42,0.3); color:var(--acc2); }
+.qb.p { background:var(--acc); color:#fff; }
+.qb.p:hover { background:var(--acc2); }
+.qn { font-size:12px; font-weight:700; min-width:18px; text-align:center; }
+.qdl { background:transparent; border:none; color:var(--txt3); cursor:pointer; font-size:14px; transition:color .15s; padding:2px; line-height:1; }
+.qdl:hover { color:var(--red); }
+
+/* TOTALS */
+.totblk { padding:8px 14px; border-top:1px solid var(--bdr); background:rgba(0,0,0,0.2); flex-shrink:0; }
+.tr { display:flex; justify-content:space-between; font-size:11px; color:var(--txt2); font-weight:500; margin-bottom:3px; }
+.tr.g { font-size:15px; font-weight:800; color:var(--txt); margin-top:6px; margin-bottom:0; padding-top:6px; border-top:1px solid var(--bdr2); }
+.tr.g span:last-child { color:var(--acc2); }
+.dv { color:#f07070; }
+
+/* NUMPAD */
+.npblk { padding:8px 14px 6px; border-top:1px solid var(--bdr); flex-shrink:0; transition:opacity .2s; }
+.clbl { font-size:10px; font-weight:700; color:var(--txt3); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }
+.cdisp { background:#0d0b09; border:1.5px solid var(--bdr); border-radius:8px; padding:6px 12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; }
+.csym { font-size:12px; color:var(--txt3); font-weight:600; }
+.cval { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.chrow { font-size:11px; font-weight:700; margin-bottom:5px; min-height:16px; color:var(--grn); }
+.np { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px; }
+.nb { background:var(--card); border:1.5px solid var(--bdr); border-radius:9px; padding:11px 6px; text-align:center; font-size:16px; font-weight:700; cursor:pointer; color:var(--txt); transition:all .15s; font-family:'DM Sans',sans-serif; user-select:none; }
+.nb:hover { background:var(--cardh); border-color:var(--bdr2); }
+.nb:active { transform:scale(0.92); }
+.nb.clr { font-size:11px; font-weight:800; color:var(--red); background:rgba(224,80,80,0.08); border-color:rgba(224,80,80,0.2); }
+.nb.clr:hover { background:rgba(224,80,80,0.18); border-color:var(--red); }
+.nb.del { color:var(--acc2); }
+.nb.del:hover { background:rgba(200,98,42,0.12); border-color:var(--acc); }
+
+/* PAYMENT + ACTIONS */
+.acts { padding:0 14px 10px; display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+.pmeth { display:flex; gap:5px; }
+.pm { flex:1; padding:8px 4px; border-radius:8px; border:1.5px solid var(--bdr); background:var(--card); color:var(--txt2); font-size:11px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .18s; display:flex; align-items:center; justify-content:center; gap:4px; }
+.pm:hover { border-color:var(--bdr2); color:var(--txt); }
+.pm.active { border-color:var(--acc); color:var(--acc); background:rgba(200,98,42,0.1); }
+.pm.ewl.active { border-color:var(--ewl); color:var(--ewl); background:rgba(124,92,191,0.1); }
+
+.paybtn { padding:13px; border-radius:11px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:800; transition:all .2s; background:var(--acc); color:#fff; box-shadow:0 6px 20px rgba(200,98,42,0.4); letter-spacing:.02em; width:100%; }
+.paybtn:hover:not(:disabled) { background:var(--acc2); transform:translateY(-1px); box-shadow:0 8px 26px rgba(200,98,42,0.5); }
+.paybtn:active:not(:disabled) { transform:translateY(0); }
+.paybtn:disabled { opacity:.35; cursor:not-allowed; transform:none; box-shadow:none; }
+.sbtns { display:flex; gap:5px; }
+.sbtn { flex:1; padding:8px 4px; border-radius:8px; border:1.5px solid var(--bdr); background:transparent; color:var(--txt2); font-size:10px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .18s; display:flex; align-items:center; justify-content:center; gap:4px; }
+.sbtn:hover { border-color:var(--bdr2); color:var(--txt); background:var(--card); }
+.sbtn.disc-on { border-color:#f59e0b; color:#f59e0b; background:rgba(245,158,11,0.08); }
+
+/* MODALS */
+.ovl { position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:100; opacity:0; pointer-events:none; transition:opacity .3s; backdrop-filter:blur(4px); }
+.ovl.open { opacity:1; pointer-events:all; }
+.mdl { background:#fff; border:none; border-radius:12px; padding:0; max-width:360px; width:92%; text-align:center; transform:scale(.88); transition:transform .3s cubic-bezier(.34,1.56,.64,1); box-shadow:0 24px 60px rgba(0,0,0,0.6); overflow:hidden; }
+.ovl.open .mdl { transform:scale(1); }
+.mic { display:none; }
+.mttl { display:none; }
+.msub { display:none; }
+.mrows { text-align:left; margin-bottom:0; }
+.mr { display:none; }
+.mbtns { display:flex; gap:8px; }
+.mbtn { flex:1; background:var(--acc); color:#fff; border:none; border-radius:10px; padding:11px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s; }
+.mbtn:hover { background:var(--acc2); }
+.mbtn.sec { background:transparent; border:1.5px solid var(--bdr2); color:var(--txt2); }
+.mbtn.sec:hover { border-color:var(--acc); color:var(--acc); }
+.mbtn.back { background:transparent; border:1.5px solid #ddd; color:#666; }
+.mbtn.back:hover { border-color:#bbb; color:#333; background:#f5f5f5; }
+
+/* DISCOUNT MODAL */
+.disc-mdl { background:var(--surf); border:2px solid #f59e0b; border-radius:18px; padding:24px; max-width:300px; width:92%; text-align:center; transform:scale(.88); transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
+.ovl.open .disc-mdl { transform:scale(1); }
+.disc-mdl h3 { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; margin-bottom:6px; }
+.disc-mdl p { font-size:12px; color:var(--txt2); margin-bottom:14px; }
+.disc-opts { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+.disc-opt { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1.5px solid var(--bdr); border-radius:9px; padding:10px 14px; cursor:pointer; transition:all .18s; }
+.disc-opt:hover { border-color:#f59e0b; }
+.disc-opt.active { border-color:#f59e0b; background:rgba(245,158,11,0.08); }
+.disc-opt-label { font-size:12px; font-weight:700; text-align:left; }
+.disc-opt-pct { font-size:16px; font-weight:800; color:#f59e0b; flex-shrink:0; }
+.disc-mdl-btns { display:flex; gap:8px; }
+.disc-mdl-btn { flex:1; padding:10px; border-radius:9px; border:none; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all .18s; }
+.disc-mdl-btn.apply { background:#f59e0b; color:#0f0d0b; }
+.disc-mdl-btn.apply:hover { background:#fbbf24; }
+.disc-mdl-btn.cancel { background:var(--card); border:1.5px solid var(--bdr); color:var(--txt2); }
+.disc-mdl-btn.cancel:hover { border-color:var(--bdr2); color:var(--txt); }
+
+/* NOTIFICATION */
+.notif { position:fixed; top:58px; right:14px; background:#1a3a25; border:1.5px solid var(--grn); color:var(--txt); padding:9px 16px; border-radius:10px; font-size:12px; font-weight:600; transform:translateX(160%); transition:transform .3s cubic-bezier(.34,1.56,.64,1); z-index:200; display:flex; align-items:center; gap:7px; max-width:230px; }
+.notif.err { background:#3a1a1a; border-color:var(--red); }
+.notif.warn { background:#3a2e10; border-color:#f59e0b; }
+.notif.show { transform:translateX(0); }
+
+/* KEYBOARD BAR */
+.kbbar { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:8px; align-items:center; background:rgba(0,0,0,0.75); border:1px solid rgba(255,255,255,0.08); border-radius:28px; padding:5px 16px; z-index:20; pointer-events:none; flex-wrap:wrap; justify-content:center; }
+.kbi { display:flex; align-items:center; gap:3px; font-size:9px; color:var(--txt3); font-weight:600; }
+.kk { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:4px; padding:1px 5px; font-size:9px; color:rgba(255,255,255,0.6); font-family:monospace; }
+.ksep { color:rgba(255,255,255,0.1); font-size:12px; }
+
+/* STOCK BADGE on beans/pastries cards */
+.stk-badge { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.65); border:1.5px solid var(--grn); color:var(--grn); font-size:9px; font-weight:700; padding:2px 6px; border-radius:5px; letter-spacing:.3px; }
+.stk-badge.low { border-color:#f59e0b; color:#f59e0b; }
+.stk-badge.out { border-color:var(--red); color:var(--red); }
+.mc.unavail { opacity:.45; pointer-events:none; }
+.mc.unavail .mci, .mc.unavail .mcip { filter:grayscale(1); }
+/* Loading skeleton */
+.loading-grid { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:10px; color:var(--txt2); font-size:14px; }
+.loading-spin { width:28px; height:28px; border:3px solid var(--bdr2); border-top-color:var(--acc); border-radius:50%; animation:spin .7s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+/* Beans category icon */
+@media print {
+  body > *:not(.ovl) { display:none !important; }
+  .ovl { position:static !important; background:none !important; display:block !important; backdrop-filter:none !important; }
+  .mdl { box-shadow:none !important; border:none !important; transform:none !important; max-width:100% !important; width:100% !important; margin:0 !important; }
+  .mbtns { display:none !important; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><div class="brand-ico">☕</div>Triad Coffee</div>
+  <div class="tsp"></div>
+  <a href="staff.html" class="tb-back">← Staff</a>
+  <div class="tchip"><div class="tav" id="topAv">MS</div><span id="topStaff">Maria Santos · Counter 1</span></div>
+  <div class="ttime" id="clock">--:--</div>
+  <div style="position:relative;" id="posNotifWrap">
+    <button id="posNotifBtn" onclick="togglePosNotif()" style="position:relative;background:none;border:none;cursor:pointer;font-size:20px;padding:4px 6px;border-radius:8px;transition:background .15s;" title="Stock Alerts">🔔
+      <span id="posNotifBadge" style="display:none;position:absolute;top:2px;right:2px;background:#e05050;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;line-height:16px;text-align:center;padding:0 3px;"></span>
+    </button>
+    <div id="posNotifPanel" style="display:none;position:absolute;right:0;top:42px;width:280px;background:var(--surf);border:1.5px solid var(--bdr);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.4);z-index:999;overflow:hidden;">
+      <div style="padding:12px 14px 8px;font-size:12px;font-weight:700;color:var(--txt);border-bottom:1px solid var(--bdr);">⚠ Stock Alerts</div>
+      <div id="posNotifList" style="max-height:260px;overflow-y:auto;padding:8px 0;">
+        <div style="padding:12px 14px;font-size:12px;color:var(--txt3);text-align:center;">All items stocked ✓</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- MENU -->
+  <div class="mside">
+    <div class="catbar" id="catRow"></div>
+    <div class="searchbar">
+      <div class="swrap">
+        <span class="sico">🔍</span>
+        <input id="srch" type="text" placeholder="Search menu… (press / to focus)">
+        <span id="mcnt" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--txt3);pointer-events:none;"></span>
+      </div>
+    </div>
+    <div class="mgrid-wrap">
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+  </div>
+
+  <!-- ORDER PANEL -->
+  <div class="oside" id="oside">
+    <div class="ohdr">
+      <div class="otitle">
+        <span>Current Order <span class="onum" id="onum">#001</span></span>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="clr-ord-btn" onclick="clrOrd()">✕ Clear</button>
+          <button class="hide-panel-btn" id="hidePanelBtn" onclick="toggleOrderPanel()" title="Hide order panel  (Alt+P)">⟩</button>
+        </div>
+      </div>
+      <div class="flbl">Customer Name</div>
+      <input class="finp" id="cname" type="text" placeholder="e.g. Juan dela Cruz">
+    </div>
+
+    <div class="oitems" id="oitems">
+      <div class="eord">☕<br>No items yet</div>
+    </div>
+
+    <div class="totblk">
+      <div class="tr"><span>Subtotal</span><span id="tsub">₱0.00</span></div>
+      <div class="tr"><span>Discount</span><span class="dv" id="tdisc">-₱0.00</span></div>
+      <div class="tr"><span>VAT (12%)</span><span id="tvat">₱0.00</span></div>
+      <div class="tr g"><span>TOTAL</span><span id="ttot">₱0.00</span></div>
+    </div>
+
+    <div class="npblk" id="npblk">
+      <div class="clbl">Cash Tendered</div>
+      <div class="cdisp">
+        <span class="csym">₱</span>
+        <span class="cval" id="cval">0.00</span>
+      </div>
+      <div class="chrow" id="chrow"></div>
+      <div class="np" id="npgrid"></div>
+    </div>
+
+    <div class="acts">
+      <div class="pmeth">
+        <button class="pm active" id="pmCash" onclick="setPM('cash')">💵 Cash</button>
+        <button class="pm ewl"    id="pmEwl"  onclick="setPM('ewl')">📱 E-Wallet</button>
+      </div>
+      <button class="paybtn" id="paybtn" onclick="pay()" disabled>Continue to Payment — ₱0.00</button>
+      <div class="sbtns">
+        <button class="sbtn" id="discBtn" onclick="openDiscModal()">🏷 Discount</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER COMPLETE MODAL -->
+<div class="ovl" id="modal">
+  <div class="mdl">
+    <div class="mrows" id="mrows"></div>
+    <div class="mbtns" style="padding:0 16px 16px;gap:8px;">
+      <button class="mbtn back" onclick="backToOrder()">← Back</button>
+      <button class="mbtn" onclick="printAndNewOrder()">🖨 Print Receipt & New Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- DISCOUNT MODAL -->
+<div class="ovl" id="discModal">
+  <div class="disc-mdl">
+    <div style="font-size:30px;margin-bottom:8px;">🏷</div>
+    <h3>Apply Discount</h3>
+    <p>Select a discount type for this order.</p>
+    <div class="disc-opts">
+      <div class="disc-opt" data-pct="5"  onclick="selectDisc(this)"><span class="disc-opt-label">Senior / PWD</span><span class="disc-opt-pct">5%</span></div>
+      <div class="disc-opt" data-pct="10" onclick="selectDisc(this)"><span class="disc-opt-label">Student</span><span class="disc-opt-pct">10%</span></div>
+      <div class="disc-opt" data-pct="20" onclick="selectDisc(this)"><span class="disc-opt-label">Loyalty / VIP</span><span class="disc-opt-pct">20%</span></div>
+      <div class="disc-opt" data-pct="0"  onclick="selectDisc(this)"><span class="disc-opt-label">Remove Discount</span><span class="disc-opt-pct" style="color:var(--txt3)">—</span></div>
+    </div>
+    <div class="disc-mdl-btns">
+      <button class="disc-mdl-btn cancel" onclick="closeDiscModal()">Cancel</button>
+      <button class="disc-mdl-btn apply"  onclick="applyDisc()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"><span id="ntxt"></span></div>
+
+<div class="kbbar">
+  <div class="kbi"><span class="kk">↑↓←→</span>Navigate</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">Enter</span>Add/Pay</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">0–9</span>Cash</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">⌫</span>Del</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">Tab</span>Category</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">F1</span>Charge</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">F2</span>Clear</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">F3</span>Discount</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">Alt+P</span>Panel</div><span class="ksep">|</span>
+  <div class="kbi"><span class="kk">/</span>Search</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   TRIAD COFFEE — POS Terminal
+   Fully DB-connected: menu, stock, sales all via API
+   Categories: Hot Coffee, Iced Coffee, Espresso,
+               Frappe, Tea, Pastries, Beans
+════════════════════════════════════════════════════ */
+
+/* ── Category map ── */
+const CAT_LABEL = {
+  'hot-coffee':  'Hot Coffee',
+  'iced-coffee': 'Iced Coffee',
+  'espresso':    'Espresso',
+  'frappe':      'Frappe',
+  'tea':         'Tea',
+  'pastries':    'Pastries',
+  'beans':       'Beans',
+};
+const CAT_ICO = {
+  'All':'☕','Hot Coffee':'♨️','Iced Coffee':'🧊',
+  'Espresso':'⚡','Frappe':'🥤','Tea':'🍵',
+  'Pastries':'🥐','Beans':'🫘',
+};
+/* DB key → display label for All/category filter */
+const CAT_KEYS = ['All','Hot Coffee','Iced Coffee','Espresso','Frappe','Tea','Pastries','Beans'];
+
+/* ── Fallback images per category ── */
+const CAT_IMG = {
+  'hot-coffee':  '../assets/assets/image/CaramelLatte.png',
+  'iced-coffee': '../assets/assets/image/icedLatte.jpg',
+  'espresso':    '../assets/assets/image/singleEspresso.jpg',
+  'frappe':      '../assets/assets/image/caramelFrappe.jpg',
+  'tea':         '../assets/assets/image/classic blackTea.jpg',
+  'pastries':    '../assets/assets/image/Butter Croissant.jpg',
+  'beans':       '../assets/assets/image/DarkFruitblend.jpg',
+};
+
+/* ── State ── */
+let MENU = [];           // live from DB
+let CATS = [...CAT_KEYS];
+let aCat = 'All', cart = [], cashStr = '', ordTyp = 'dine',
+    discPct = 0, payM = 'cash', ordN = 1, focIdx = -1, filt = [],
+    selDiscPct = 0;
+
+/* ── Helpers ── */
+const $ = id => document.getElementById(id);
+const php = n => `₱${(+n||0).toFixed(2)}`;
+
+/* ═══ ORDER PANEL TOGGLE ═══ */
+let panelCollapsed = false;
+function toggleOrderPanel() {
+  const oside = document.getElementById('oside');
+  const btn   = document.getElementById('hidePanelBtn');
+  const tab   = document.getElementById('showPanelTab');
+  panelCollapsed = !panelCollapsed;
+  if (panelCollapsed) {
+    oside.classList.add('collapsed');
+    if (btn) { btn.textContent = '⟨'; btn.title = 'Show order panel'; }
+    if (tab) tab.classList.add('vis');
+  } else {
+    oside.classList.remove('collapsed');
+    if (btn) { btn.textContent = '⟩'; btn.title = 'Hide order panel'; }
+    if (tab) tab.classList.remove('vis');
+  }
+}
+
+/* ═══ INIT ═══ */
+function init() {
+  buildNP();
+  tick(); setInterval(tick, 1000);
+  $('srch').addEventListener('input', () => { focIdx = -1; renderMenu(); });
+  try {
+    const sn = sessionStorage.getItem('triad_staff_name');
+    const si = sessionStorage.getItem('triad_staff_initials');
+    if (sn) $('topStaff').textContent = sn + ' · Counter 1';
+    if (si) $('topAv').textContent = si;
+  } catch(e) {}
+  loadMenuFromDB();
+  // Re-sync stock every 30s
+  setInterval(syncStockOnly, 30000);
+}
+function tick() {
+  $('clock').textContent = new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ═══ DB SYNC ═══ */
+async function loadMenuFromDB() {
+  $('mgrid').innerHTML = '<div class="loading-grid"><div class="loading-spin"></div><span>Loading menu…</span></div>';
+  try {
+    const res  = await fetch('../api/menu.php?action=list');
+    const data = await res.json();
+    if (!data.success || !data.data || !data.data.length) throw new Error(data.message || 'empty');
+
+    MENU = data.data
+      .filter(item => intval(item.available) === 1 || item.available === true)
+      .map(item => ({
+        id:       parseInt(item.id),
+        name:     item.name,
+        cat:      CAT_LABEL[item.category] || item.category,
+        catKey:   item.category,
+        desc:     item.description || '',
+        price:    parseFloat(item.price),
+        type:     item.type,          // 'stock' or 'manual'
+        qty:      parseInt(item.qty),
+        unit:     item.unit || 'pcs',
+        img:      item.image_path || CAT_IMG[item.category] || '',
+        best:     false,              // could be set by owner later
+      }));
+
+    // Rebuild category list dynamically from what's in DB
+    const dbCats = [...new Set(MENU.map(m => m.cat))];
+    CATS = ['All', ...CAT_KEYS.slice(1).filter(c => dbCats.includes(c))];
+
+    buildCats();
+    renderMenu();
+    window._menuItems = MENU;
+    updatePosNotif();
+    console.log(`[POS] Loaded ${MENU.length} menu items from DB ✓`);
+  } catch(e) {
+    console.warn('[POS] DB unreachable, using empty menu:', e.message);
+    $('mgrid').innerHTML = `<div class="loading-grid" style="color:#e07070;font-size:12px;max-width:480px;text-align:center;padding:20px">
+      <div style="font-size:24px;margin-bottom:8px;">⚠</div>
+      <strong>Could not load menu</strong><br><br>
+      <span style="color:#c8916a">${e.message}</span><br><br>
+      <span style="color:var(--txt3)">Check: XAMPP running · DB is <em>triad_pos</em> · table <em>menu</em> has rows</span>
+    </div>`;
+  }
+}
+
+async function syncStockOnly() {
+  try {
+    const res  = await fetch('../api/menu.php?action=list');
+    const data = await res.json();
+    if (!data.success) return;
+    data.data.forEach(item => {
+      const m = MENU.find(x => x.id === parseInt(item.id));
+      if (m) {
+        m.qty = parseInt(item.qty);
+        // If owner marks unavailable, hide
+        m.available = intval(item.available) === 1 || item.available === true;
+      }
+    });
+    renderMenu(true); // keep focus
+  } catch(e) {}
+}
+
+function intval(v) { return v === true || v === 1 || v === '1' ? 1 : 0; }
+
+/* ═══ CATEGORIES ═══ */
+function buildCats() {
+  $('catRow').innerHTML = CATS.map(c =>
+    `<button class="cat ${c===aCat?'active':''}" onclick="setCat('${c}')">${CAT_ICO[c]||''} ${c}</button>`
+  ).join('');
+}
+function setCat(c) { aCat = c; focIdx = -1; buildCats(); renderMenu(); }
+
+/* ═══ MENU RENDER ═══ */
+function renderMenu(kf = false) {
+  const q = $('srch').value.toLowerCase();
+  filt = MENU.filter(m =>
+    (aCat === 'All' || m.cat === aCat) &&
+    (m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q))
+  );
+  if (!kf) focIdx = -1;
+  if (focIdx >= filt.length) focIdx = filt.length - 1;
+
+  $('mgrid').textContent = ''; // faster clear
+  const inCart = {};
+  cart.forEach(o => { inCart[o.id] = o.qty; });
+
+  if (!filt.length) {
+    $('mgrid').innerHTML = '<div class="loading-grid" style="grid-column:1/-1;color:var(--txt3)">No items found</div>';
+    $('mcnt').textContent = '0 items';
+    return;
+  }
+
+  $('mcnt').textContent = `${filt.length} item${filt.length!==1?'s':''}`;
+
+  filt.forEach((item, i) => {
+    const isStock    = item.type === 'stock';
+    const outOfStock = isStock && item.qty <= 0;
+    const isLow      = isStock && item.qty > 0 && item.qty <= 5;
+    const qtyInCart  = inCart[item.id] || 0;
+
+    const div = document.createElement('div');
+    div.className = `mc ${i===focIdx?'kbf':''} ${outOfStock?'unavail':''}`;
+    div.id = `mc-${i}`;
+    if (!outOfStock) div.onclick = () => addItem(item.id);
+
+    // Stock badge (beans & pastries)
+    let stkBadge = '';
+    if (isStock) {
+      if (outOfStock)   stkBadge = `<div class="stk-badge out">OUT</div>`;
+      else if (isLow)   stkBadge = `<div class="stk-badge low">${item.qty} ${item.unit} left</div>`;
+      else              stkBadge = `<div class="stk-badge">${item.qty} ${item.unit}</div>`;
+    }
+
+    // Cart badge
+    const cartBadge = qtyInCart ? `<div class="cart-qty-badge">${qtyInCart}</div>` : '';
+
+    // Image
+    let imgHtml;
+    if (item.img) {
+      imgHtml = `<img class="mci" src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.outerHTML='<div class=mcip>${CAT_ICO[item.cat]||'☕'}</div>'">`;
+    } else {
+      imgHtml = `<div class="mcip">${CAT_ICO[item.cat]||'☕'}</div>`;
+    }
+
+    div.innerHTML = `
+      ${item.best ? '<div class="btag">★ BEST</div>' : ''}
+      ${stkBadge}
+      ${cartBadge}
+      ${imgHtml}
+      <div class="mcb">
+        <div class="mcn">${item.name}</div>
+        <div class="mcd">${item.desc}</div>
+        <div class="mcf">
+          <div class="mcp">${php(item.price)}</div>
+          <button class="mcbtn ${outOfStock?'added':qtyInCart?'added':''}"
+            onclick="event.stopPropagation();${outOfStock?'':('addItem('+item.id+')')}"
+            ${outOfStock?'disabled':''}>
+            ${outOfStock ? 'Out of Stock' : qtyInCart ? `✓ ${qtyInCart}` : 'Add'}
+          </button>
+        </div>
+      </div>`;
+    $('mgrid').appendChild(div);
+  });
+
+  if (focIdx >= 0) {
+    const el = $(`mc-${focIdx}`);
+    if (el) el.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  }
+}
+
+/* ═══ CART ═══ */
+function addItem(id) {
+  const item = MENU.find(m => m.id === id);
+  if (!item) return;
+  // Block if stock depleted at time of adding
+  if (item.type === 'stock' && item.qty <= 0) {
+    notify('⚠ Out of stock!', '', 'err'); return;
+  }
+  const ex = cart.find(o => o.id === id);
+  if (ex) {
+    // Don't allow adding more than available stock
+    if (item.type === 'stock' && ex.qty >= item.qty) {
+      notify(`⚠ Only ${item.qty} ${item.unit} in stock!`, '', 'warn'); return;
+    }
+    ex.qty++;
+  } else {
+    cart.push({ ...item, qty: 1 });
+  }
+  renderOrd(); renderMenu(true);
+  notify(`${CAT_ICO[item.cat]||'☕'} ${item.name} added!`);
+}
+
+function adjQ(id, d) {
+  const i = cart.findIndex(o => o.id === id);
+  if (i === -1) return;
+  if (d > 0) {
+    const item = MENU.find(m => m.id === id);
+    if (item && item.type === 'stock' && cart[i].qty >= item.qty) {
+      notify(`⚠ Only ${item.qty} ${item.unit} in stock!`, '', 'warn'); return;
+    }
+  }
+  cart[i].qty += d;
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  renderOrd(); renderMenu(true);
+}
+
+function renderOrd() {
+  const el = $('oitems');
+  if (!cart.length) {
+    el.innerHTML = '<div class="eord">☕<br>No items yet</div>';
+  } else {
+    el.innerHTML = cart.map(o => {
+      const img = o.img
+        ? `<img class="oiimg" src="${o.img}" alt="${o.name}" onerror="this.outerHTML='<div class=oiiph>${CAT_ICO[o.cat]||'☕'}</div>'">`
+        : `<div class="oiiph">${CAT_ICO[o.cat]||'☕'}</div>`;
+      return `<div class="oi">
+        ${img}
+        <div class="oiinf">
+          <div class="n">${o.name}</div>
+          <div class="s">${php(o.price)} × ${o.qty} = <strong style="color:var(--txt)">${php(o.price*o.qty)}</strong></div>
+        </div>
+        <div class="oictrl">
+          <button class="qb m" onclick="adjQ(${o.id},-1)">−</button>
+          <span class="qn">${o.qty}</span>
+          <button class="qb p" onclick="adjQ(${o.id},1)">＋</button>
+          <button class="qdl" onclick="adjQ(${o.id},-999)">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  calcTot();
+}
+
+/* ═══ TOTALS ═══ */
+function getTots() {
+  const sub  = cart.reduce((s, o) => s + o.price * o.qty, 0);
+  const disc = discPct > 0 ? Math.round(sub * discPct / 100 * 100) / 100 : 0;
+  const net  = sub - disc;
+  const vat  = net * 0.12;
+  const tot  = net + vat;
+  return { sub, disc, vat, tot };
+}
+function calcTot() {
+  const { sub, disc, vat, tot } = getTots();
+  $('tsub').textContent  = php(sub);
+  $('tdisc').textContent = `-${php(disc)}`;
+  $('tvat').textContent  = php(vat);
+  $('ttot').textContent  = php(tot);
+  const pb = $('paybtn');
+  pb.disabled = !cart.length;
+  updChg();
+  updatePayBtn();
+}
+function updChg() {
+  const { tot } = getTots();
+  const cash = parseFloat(cashStr) || 0;
+  const el = $('chrow');
+  if (cash > 0 && payM === 'cash') {
+    const ch = cash - tot;
+    el.textContent = ch >= 0 ? `Change: ${php(ch)}` : `⚠ Short by ${php(Math.abs(ch))}`;
+    el.style.color = ch >= 0 ? 'var(--grn)' : '#e07070';
+  } else { el.textContent = ''; }
+  updatePayBtn();
+}
+function updatePayBtn() {
+  const { tot } = getTots();
+  const pb = $('paybtn');
+  if (!cart.length) { pb.disabled = true; pb.textContent = `Continue to Payment — ${php(tot)}`; return; }
+  const cash = parseFloat(cashStr) || 0;
+  const insufficient = payM === 'cash' && cash < tot;
+  pb.disabled = insufficient;
+  pb.textContent = insufficient ? `⚠ Insufficient — ${php(tot - cash)} short` : `Continue to Payment — ${php(tot)}`;
+  pb.style.background = insufficient ? 'var(--red,#e05050)' : '';
+  pb.style.boxShadow  = insufficient ? 'none' : '';
+}
+
+/* ═══ NUMPAD ═══ */
+function buildNP() {
+  $('npgrid').innerHTML = ['1','2','3','4','5','6','7','8','9','CLR','0','⌫']
+    .map(k => `<button class="nb ${k==='CLR'?'clr':k==='⌫'?'del':''}" onclick="np('${k}')">${k}</button>`)
+    .join('');
+}
+function np(k) {
+  if (k === 'CLR') cashStr = '';
+  else if (k === '⌫') cashStr = cashStr.slice(0, -1);
+  else if (cashStr.length < 8) cashStr += k;
+  $('cval').textContent = cashStr ? parseFloat(cashStr).toFixed(2) : '0.00';
+  updChg();
+}
+
+/* ═══ ORDER TYPE / PAYMENT ═══ */
+function setTyp(t) {
+  ordTyp = t;
+  document.querySelectorAll('.otb').forEach((b, i) =>
+    b.classList.toggle('active', ['dine','take'][i] === t)
+  );
+}
+function setPM(m) {
+  payM = m;
+  [['pmCash','cash'],['pmEwl','ewl']].forEach(([id, val]) => {
+    const el = $(id);
+    el.classList.toggle('active', val === m);
+    el.classList.toggle('ewl', id === 'pmEwl');
+  });
+  updChg();
+}
+
+/* ═══ DISCOUNT ═══ */
+function openDiscModal() {
+  if (!cart.length) { notify('⚠ Add items first', '', 'warn'); return; }
+  selDiscPct = discPct;
+  document.querySelectorAll('.disc-opt').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.pct) === discPct);
+  });
+  $('discModal').classList.add('open');
+}
+function closeDiscModal() { $('discModal').classList.remove('open'); }
+function selectDisc(el) {
+  selDiscPct = parseInt(el.dataset.pct);
+  document.querySelectorAll('.disc-opt').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+function applyDisc() {
+  discPct = selDiscPct;
+  closeDiscModal();
+  calcTot();
+  const btn = $('discBtn');
+  if (discPct > 0) {
+    notify(`🏷 ${discPct}% Discount Applied!`);
+    btn.style.borderColor = 'var(--acc)';
+    btn.style.color = 'var(--acc)';
+  } else {
+    notify('❌ Discount Removed');
+    btn.style.borderColor = '';
+    btn.style.color = '';
+  }
+}
+
+/* ═══ CLEAR ═══ */
+function clrOrd() {
+  cart = []; cashStr = ''; discPct = 0;
+  $('cval').textContent = '0.00';
+  $('chrow').textContent = '';
+  const btn = $('discBtn');
+  btn.style.borderColor = '';
+  btn.style.color = '';
+  const pb = $('paybtn');
+  pb.style.background = '';
+  pb.style.boxShadow = '';
+  renderOrd(); renderMenu();
+}
+
+/* ═══ PAY ═══ */
+function pay() {
+  if (!cart.length) return;
+  const { sub, disc, vat, tot } = getTots();
+  const cash = parseFloat(cashStr) || 0;
+  const chg = (payM === 'cash' && cash > 0) ? cash - tot : 0;
+  const num = String(ordN).padStart(3, '0');
+  const cust = $('cname').value.trim() || 'Guest';
+
+  const now = new Date();
+  const dateTimeStr = now.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}) + ' ' + now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const itemRowsHtml = cart.map(it=>`
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:#333;margin:4px 0;">
+      <span>${it.name} ×${it.qty}</span><span>${php(it.price*it.qty)}</span>
+    </div>`).join('');
+  const payLabel = payM==='ewl'?'E-Wallet 📱':'Cash 💵';
+  $('mrows').innerHTML = `
+    <div style="background:#fff;font-family:'DM Sans',sans-serif;color:#222;">
+      <div style="padding:20px 24px 12px;border-bottom:1.5px dashed #ddd;text-align:center;">
+        <div style="font-size:22px;margin-bottom:4px;">☕</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:#c8501a;">Triad Coffee Roasters</div>
+        <div style="font-size:11px;color:#999;margin-top:4px;">${dateTimeStr}</div>
+      </div>
+      <div style="padding:12px 24px;border-bottom:1.5px dashed #ddd;text-align:center;">
+        <div style="font-size:12px;color:#555;">Order #${num}</div>
+        <div style="font-size:12px;color:#555;">Customer: ${cust}</div>
+        <div style="font-size:12px;color:#555;">${ordTyp==='dine'?'🍽️':'🥡'} ${ordTyp==='dine'?'Dine-In':'Take Out'} · ${$('persons')?.value||1} pax</div>
+      </div>
+      <div style="padding:12px 24px;border-bottom:1.5px dashed #ddd;">
+        ${itemRowsHtml}
+      </div>
+      <div style="padding:12px 24px;border-bottom:1.5px dashed #ddd;">
+        <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:#111;margin-bottom:4px;">
+          <span>TOTAL</span><span>${php(tot)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#999;">
+          <span>incl. VAT 12%</span><span>${php(vat)}</span>
+        </div>
+        ${disc>0?`<div style="display:flex;justify-content:space-between;font-size:12px;color:#f59e0b;margin-top:3px;"><span>Discount (${discPct}%)</span><span>-${php(disc)}</span></div>`:''}
+        ${payM==='cash'&&cash>0?`
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#555;margin-top:6px;"><span>Cash</span><span>${php(cash)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#555;"><span>Change</span><span>${php(chg)}</span></div>`:''}
+      </div>
+      <div style="padding:12px 24px;border-bottom:1.5px dashed #ddd;text-align:center;">
+        <div style="font-size:13px;font-weight:700;color:#1a9e5c;">${payLabel} Paid via ${payM==='ewl'?'E-Wallet':'Cash'}</div>
+      </div>
+      <div style="padding:14px 24px;text-align:center;">
+        <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#222;">Thank you, ${cust}! ☕</div>
+        <div style="font-size:11px;color:#aaa;margin-top:2px;">Have a wonderful day!</div>
+      </div>
+    </div>`;
+  $('modal').classList.add('open');
+
+  // ── Save to MySQL ──
+  (async () => {
+    try {
+      const cashier = sessionStorage.getItem('triad_staff_name') || 'Staff';
+      const staffId = sessionStorage.getItem('triad_staff_id') || '';
+      const res = await fetch('../api/sales.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save',
+          order: {
+            customer:  cust,
+            cashier:   cashier,
+            staff_id:  staffId,
+            orderType: ordTyp === 'dine' ? 'dine-in' : 'takeout',
+            payment:   payM === 'ewl' ? 'gcash' : 'cash',
+            persons:   1,
+            subtotal:  sub,
+            tax:       vat,
+            total:     tot,
+            items: cart.map(o => ({
+              id:       o.id,
+              name:     o.name,
+              category: o.catKey,
+              qty:      o.qty,
+              price:    o.price,
+              type:     o.type,
+            }))
+          }
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        console.log('[POS] Sale saved, id:', data.sale_id);
+        // Immediately deduct stock in local MENU state so UI updates instantly
+        cart.forEach(o => {
+          const m = MENU.find(x => x.id === o.id);
+          if (m && m.type === 'stock') m.qty = Math.max(0, m.qty - o.qty);
+        });
+        window._menuItems = MENU;
+        updatePosNotif();
+      } else {
+        console.warn('[POS] Save failed:', data.message);
+      }
+    } catch(e) {
+      console.warn('[POS] Could not reach sales API:', e.message);
+    }
+  })();
+
+  ordN++;
+  $('onum').textContent = `#${String(ordN).padStart(3,'0')}`;
+}
+
+function backToOrder() {
+  $('modal').classList.remove('open');
+}
+function closeM() {
+  $('modal').classList.remove('open');
+  $('cname').value = '';
+  clrOrd();
+}
+function printAndNewOrder() {
+  const rc = $('mrows');
+  if (rc) {
+    const printWin = window.open('', '_blank', 'width=400,height=650');
+    if (printWin) {
+      printWin.document.write(`<!DOCTYPE html><html><head><title>Receipt</title>
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+        <style>
+          *{margin:0;padding:0;box-sizing:border-box;}
+          body{font-family:'DM Sans',sans-serif;font-size:13px;background:#fff;color:#222;max-width:380px;margin:0 auto;}
+          hr{border:none;border-top:1.5px dashed #ddd;margin:0;}
+        </style></head><body>${rc.innerHTML}</body></html>`);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => { printWin.print(); printWin.close(); }, 400);
+    }
+  }
+  setTimeout(() => { $('modal').classList.remove('open'); $('cname').value = ''; clrOrd(); }, 500);
+}
+function printAfterPay() { notify('🖨 Printing receipt…'); window.print && window.print(); }
+function printR() { if (!cart.length) { notify('⚠ Cart is empty', '', 'warn'); return; } notify('🖨 Printing receipt…'); window.print && window.print(); }
+function notify(msg, _u='', type='') {
+  const el = $('notif');
+  $('ntxt').textContent = msg;
+  el.className = 'notif' + (type==='err'?' err':type==='warn'?' warn':'') + ' show';
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ═══ STOCK NOTIFICATIONS BELL ═══ */
+function updatePosNotif() {
+  const items = window._menuItems || [];
+  const alerts = [];
+  items.forEach(item => {
+    if (item.type === 'stock') {
+      if (item.qty === 0 || item.available === 0) {
+        alerts.push({ name: item.name, qty: item.qty, unit: item.unit, level: 'out' });
+      } else if (item.qty <= (item.threshold || 5)) {
+        alerts.push({ name: item.name, qty: item.qty, unit: item.unit, level: 'low' });
+      }
+    }
+  });
+  const badge = $('posNotifBadge');
+  const list  = $('posNotifList');
+  if (!badge || !list) return;
+  if (alerts.length) {
+    badge.style.display = 'block';
+    badge.textContent   = alerts.length;
+    list.innerHTML = alerts.map(a => `
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--bdr);">
+        <span style="font-size:18px;">${a.level==='out'?'🚫':'⚠️'}</span>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--txt);">${a.name}</div>
+          <div style="font-size:11px;color:${a.level==='out'?'#e05050':'#f59e0b'};">
+            ${a.level==='out'?'Out of stock':`Only ${a.qty} ${a.unit} left`}
+          </div>
+        </div>
+      </div>`).join('');
+  } else {
+    badge.style.display = 'none';
+    list.innerHTML = '<div style="padding:12px 14px;font-size:12px;color:var(--txt3);text-align:center;">All items stocked ✓</div>';
+  }
+}
+function togglePosNotif() {
+  const panel = $('posNotifPanel');
+  if (!panel) return;
+  const isOpen = panel.style.display === 'block';
+  panel.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) updatePosNotif();
+}
+// Close panel when clicking outside
+document.addEventListener('click', e => {
+  const wrap = $('posNotifWrap');
+  if (wrap && !wrap.contains(e.target)) {
+    const panel = $('posNotifPanel');
+    if (panel) panel.style.display = 'none';
+  }
+});
+
+/* ═══ KEYBOARD ═══ */
+document.addEventListener('keydown', e => {
+  const inInp  = ['INPUT','TEXTAREA'].includes(document.activeElement.tagName);
+  const mOpen  = $('modal').classList.contains('open');
+  const dOpen  = $('discModal').classList.contains('open');
+  if (mOpen)  { if (e.key==='Enter'||e.key==='Escape') { closeM();        e.preventDefault(); } return; }
+  if (dOpen)  { if (e.key==='Escape')                  { closeDiscModal(); e.preventDefault(); } return; }
+  if (!inInp && e.key >= '0' && e.key <= '9') { np(e.key); return; }
+  if (!inInp && e.key === 'Backspace')  { np('⌫');  e.preventDefault(); return; }
+  if (!inInp && e.key === 'Delete')     { np('CLR'); e.preventDefault(); return; }
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    const cols = Math.floor($('mgrid').offsetWidth / 164) || 4;
+    const len = filt.length; if (!len) return;
+    if (focIdx < 0) focIdx = 0;
+    else {
+      if (e.key === 'ArrowRight') focIdx = Math.min(focIdx+1, len-1);
+      if (e.key === 'ArrowLeft')  focIdx = Math.max(focIdx-1, 0);
+      if (e.key === 'ArrowDown')  focIdx = Math.min(focIdx+cols, len-1);
+      if (e.key === 'ArrowUp')    focIdx = Math.max(focIdx-cols, 0);
+    }
+    renderMenu(true); return;
+  }
+  if (e.key === 'Enter' && !inInp) {
+    if (focIdx >= 0 && filt[focIdx]) addItem(filt[focIdx].id);
+    else pay();
+    e.preventDefault(); return;
+  }
+  if (e.key === 'F1') { e.preventDefault(); pay(); }
+  if (e.key === 'F2') { e.preventDefault(); clrOrd(); }
+  if (e.key === 'F3') { e.preventDefault(); openDiscModal(); }
+  if (e.key === 'F4') { e.preventDefault(); printR(); }
+  if (e.altKey && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); toggleOrderPanel(); }
+  if (e.key === 'Escape') { focIdx = -1; renderMenu(true); }
+  if (e.key === 'Tab' && !inInp) {
+    e.preventDefault();
+    const ci = CATS.indexOf(aCat);
+    setCat(CATS[e.shiftKey ? (ci-1+CATS.length)%CATS.length : (ci+1)%CATS.length]);
+  }
+  if (e.key === '/' && !inInp) { e.preventDefault(); $('srch').focus(); }
+  if ((e.key === '+' || e.key === '=') && !inInp && cart.length) adjQ(cart[cart.length-1].id, 1);
+  if (e.key === '-' && !inInp && cart.length) adjQ(cart[cart.length-1].id, -1);
+});
+
+init();
+</script>
+<!-- Floating tab shown when order panel is collapsed -->
+<button id="showPanelTab" onclick="toggleOrderPanel()" title="Show Current Order  (Alt+P)">🧾 Order</button>
+
+</body>
+</html>
